@@ -3,7 +3,12 @@ node_modules/
 __pycache__/
 *.py[cod]
 .env
+.env.*
+!.env.example
 skillmesh.db
+*.db-wal
+*.db-shm
+*.db-journal
 *.log
 dist/
 

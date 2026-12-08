@@ -286,6 +286,10 @@ function App() {
   }, [notificationsEnabled])
 
   const currentPage = pages.find((page) => page.path === location.pathname) ?? pages[0]
+  const moduleTitle = currentPage.path === '/team-dna' || currentPage.path === '/project-matcher'
+    ? currentPage.title
+    : undefined
+  const moduleLoading = <ModuleLoading title={moduleTitle} />
   const filteredPages = useMemo(() => {
     const query = search.trim().toLowerCase()
     return query ? pages.filter((page) => page.title.toLowerCase().includes(query)) : []
@@ -423,29 +427,29 @@ function App() {
           {currentPage.path === '/' ? (
             <Dashboard summary={summary} profiles={profiles} loading={loading} notifications={notifications} notificationsError={notificationsError} onRefreshNotifications={() => void refreshNotifications()} onNavigate={goTo} />
           ) : currentPage.path === '/talent-universe' ? (
-            <Suspense fallback={<ModuleLoading />}><TalentUniversePage /></Suspense>
+            <Suspense fallback={moduleLoading}><TalentUniversePage /></Suspense>
           ) : currentPage.path === '/discover-talent' ? (
-            <Suspense fallback={<ModuleLoading />}><DiscoverTalentPage /></Suspense>
+            <Suspense fallback={moduleLoading}><DiscoverTalentPage /></Suspense>
           ) : currentPage.path === '/team-dna' ? (
-            <Suspense fallback={<ModuleLoading />}><TeamDNAPage /></Suspense>
+            <Suspense fallback={moduleLoading}><TeamDNAPage /></Suspense>
           ) : currentPage.path === '/project-matcher' ? (
-            <Suspense fallback={<ModuleLoading />}><ProjectMatcherPage /></Suspense>
+            <Suspense fallback={moduleLoading}><ProjectMatcherPage /></Suspense>
           ) : currentPage.path === '/meet-collaborate' ? (
-            <Suspense fallback={<ModuleLoading />}><MeetCollaboratePage onNavigate={goTo} /></Suspense>
+            <Suspense fallback={moduleLoading}><MeetCollaboratePage onNavigate={goTo} /></Suspense>
           ) : currentPage.path === '/interview-studio' ? (
-            <Suspense fallback={<ModuleLoading />}><InterviewStudioPage /></Suspense>
+            <Suspense fallback={moduleLoading}><InterviewStudioPage /></Suspense>
           ) : currentPage.path === '/resume-intelligence' ? (
-            <Suspense fallback={<ModuleLoading />}><ResumeIntelligencePage /></Suspense>
+            <Suspense fallback={moduleLoading}><ResumeIntelligencePage /></Suspense>
           ) : currentPage.path === '/career-path-finder' ? (
-            <Suspense fallback={<ModuleLoading />}><CareerPathFinderPage /></Suspense>
+            <Suspense fallback={moduleLoading}><CareerPathFinderPage /></Suspense>
           ) : currentPage.path === '/placement-hub' ? (
-            <Suspense fallback={<ModuleLoading />}><OpportunityMarketplacePage mode="placement" /></Suspense>
+            <Suspense fallback={moduleLoading}><OpportunityMarketplacePage mode="placement" /></Suspense>
           ) : currentPage.path === '/opportunity-radar' ? (
-            <Suspense fallback={<ModuleLoading />}><OpportunityMarketplacePage mode="radar" /></Suspense>
+            <Suspense fallback={moduleLoading}><OpportunityMarketplacePage mode="radar" /></Suspense>
           ) : currentPage.path === '/skill-analytics' ? (
-            <Suspense fallback={<ModuleLoading />}><SkillAnalyticsPage /></Suspense>
+            <Suspense fallback={moduleLoading}><SkillAnalyticsPage /></Suspense>
           ) : currentPage.path === '/settings' ? (
-            <Suspense fallback={<ModuleLoading />}><SettingsPage /></Suspense>
+            <Suspense fallback={moduleLoading}><SettingsPage /></Suspense>
           ) : (
             <ModulePage page={currentPage} onNavigate={goTo} />
           )}
@@ -456,8 +460,11 @@ function App() {
   )
 }
 
-function ModuleLoading() {
-  return <div className="talent-loading module-load-state"><LoaderCircle size={20} className="spin" />Preparing talent workspace…</div>
+function ModuleLoading({ title }: { title?: string }) {
+  return <section className="module-load-state" aria-busy="true" aria-labelledby={title ? 'module-loading-title' : undefined}>
+    {title && <h1 id="module-loading-title">{title}</h1>}
+    <p className="module-loading-status" role="status"><LoaderCircle size={20} />Preparing this workspace…</p>
+  </section>
 }
 
 function Dashboard({ summary, profiles, loading, notifications, notificationsError, onRefreshNotifications, onNavigate }: {

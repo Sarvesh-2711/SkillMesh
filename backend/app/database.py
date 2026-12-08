@@ -1,14 +1,27 @@
 import os
 from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.engine import Engine
+from sqlalchemy.engine.url import make_url
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./skillmesh.db")
+def normalize_database_url(database_url: str) -> str:
+    if database_url.startswith("postgres://"):
+        return "postgresql://" + database_url.removeprefix("postgres://")
+    return database_url
 
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},
-)
+
+def create_database_engine(database_url: str) -> Engine:
+    normalized_url = normalize_database_url(database_url)
+    is_sqlite = make_url(normalized_url).get_backend_name() == "sqlite"
+    return create_engine(
+        normalized_url,
+        connect_args={"check_same_thread": False} if is_sqlite else {},
+    )
+
+
+DATABASE_URL = normalize_database_url(os.getenv("DATABASE_URL", "sqlite:///./skillmesh.db"))
+engine = create_database_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
@@ -25,7 +38,7 @@ def get_db():
 
 
 def migrate_legacy_columns() -> None:
-    if not DATABASE_URL.startswith("sqlite"):
+    if engine.dialect.name != "sqlite":
         return
 
     inspector = inspect(engine)

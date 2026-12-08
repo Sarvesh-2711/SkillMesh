@@ -842,8 +842,20 @@ function MeetingForm({ draft, setDraft, projects, collaborators, editing, saving
     <form className="collab-form" onSubmit={onSubmit}>
       <label>Meeting title<input required minLength={3} maxLength={200} value={draft.title} onChange={(event) => update('title', event.target.value)} placeholder="e.g. Sprint planning" /></label>
       <label>Description<textarea rows={3} maxLength={3000} value={draft.description} onChange={(event) => update('description', event.target.value)} placeholder="Purpose, context, or expected outcome" /></label>
-      <div className="collab-form-two-col"><label>Meeting type<select value={draft.meeting_type} onChange={(event) => update('meeting_type', event.target.value as MeetingType)}>{meetingTypes.map((type) => <option key={type}>{type}</option>)}</select></label><label>Related project<select value={draft.project_id} onChange={(event) => update('project_id', event.target.value)}><option value="">No project</option>{projects.map((project) => <option value={project.id} key={project.id}>{project.title}</option>)}</select></label></div>
-      <div className="collab-form-two-col"><label>Date and start time<input type="datetime-local" required min={minDateTime} value={draft.starts_at} onChange={(event) => update('starts_at', event.target.value)} /></label><label>Duration<select value={draft.duration_minutes} onChange={(event) => update('duration_minutes', Number(event.target.value))}>{[15, 30, 45, 60, 90, 120, 180, 240].map((minutes) => <option key={minutes} value={minutes}>{minutes < 60 ? `${minutes} minutes` : `${minutes / 60} hour${minutes > 60 ? 's' : ''}`}</option>)}</select></label></div>
+      <div className="collab-form-two-col">
+        <label>Meeting type<select value={draft.meeting_type} onChange={(event) => update('meeting_type', event.target.value as MeetingType)}>
+          {meetingTypes.map((type) => <option key={`meeting-type-${type}`} value={type}>{type}</option>)}
+        </select></label>
+        <label>Related project<select value={draft.project_id} onChange={(event) => update('project_id', event.target.value)}>
+          <option value="">No project</option>{projects.map((project) => <option value={project.id} key={`project-${project.id}`}>{project.title}</option>)}
+        </select></label>
+      </div>
+      <div className="collab-form-two-col">
+        <label>Date and start time<input type="datetime-local" required min={minDateTime} value={draft.starts_at} onChange={(event) => update('starts_at', event.target.value)} /></label>
+        <label>Duration<select value={draft.duration_minutes} onChange={(event) => update('duration_minutes', Number(event.target.value))}>
+          {[15, 30, 45, 60, 90, 120, 180, 240].map((minutes) => <option key={`meeting-duration-${minutes}`} value={minutes}>{minutes < 60 ? `${minutes} minutes` : `${minutes / 60} hour${minutes > 60 ? 's' : ''}`}</option>)}
+        </select></label>
+      </div>
       <div className="timezone-info"><Clock3 size={14} /><span>Timezone: <strong>{apiTimezone}</strong> · times are stored in UTC and displayed in this timezone.</span></div>
       <fieldset className="collab-participant-picker"><legend>Participants <small>Demo profiles only · optional</small></legend><div>{collaborators.map((profile) => <label key={profile.id}><input type="checkbox" checked={draft.participant_ids.includes(profile.id)} onChange={() => toggleParticipant(profile.id)} /><span><strong>{profile.name.replace(/^Demo\s+/, '')}</strong><small>{profile.department} · {profile.academic_year}</small></span></label>)}</div>{!collaborators.length && <p>No demo profiles available.</p>}</fieldset>
       <p className="collab-form-footnote"><ExternalLink size={13} /> A unique Jitsi room link will be generated. The public Jitsi service has separate availability and privacy terms.</p>

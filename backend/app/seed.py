@@ -154,6 +154,15 @@ DEMO_PROJECTS = [
 
 
 def seed_database(db: Session) -> None:
+    try:
+        _seed_database(db)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+
+def _seed_database(db: Session) -> None:
     skills = {skill.name: skill for skill in db.query(Skill).all()}
     for name, category in DEMO_SKILL_CATEGORIES.items():
         if name not in skills:
@@ -161,10 +170,14 @@ def seed_database(db: Session) -> None:
             db.add(skills[name])
     db.flush()
 
-    profiles = {profile.name: profile for profile in db.query(Profile).all()}
     demo_profiles: dict[str, Profile] = {}
     for data in DEMO_PROFILES:
-        profile = profiles.get(data["name"])
+        profile = (
+            db.query(Profile)
+            .filter(Profile.is_demo.is_(True), Profile.name == data["name"])
+            .order_by(Profile.created_at.asc(), Profile.id.asc())
+            .first()
+        )
         if profile is None:
             profile = Profile(is_demo=True)
             db.add(profile)
@@ -189,7 +202,12 @@ def seed_database(db: Session) -> None:
         )
 
     for data in DEMO_PROJECTS:
-        project = db.query(Project).filter(Project.title == data["title"]).first()
+        project = (
+            db.query(Project)
+            .filter(Project.is_demo.is_(True), Project.title == data["title"])
+            .order_by(Project.id.asc())
+            .first()
+        )
         if project is None:
             project = Project(is_demo=True)
             db.add(project)
@@ -297,11 +315,16 @@ def seed_database(db: Session) -> None:
         },
     ]
     for data in demo_opportunities:
-        if db.query(Opportunity).filter(Opportunity.title == data["title"]).first() is None:
+        existing_demo = (
+            db.query(Opportunity)
+            .filter(Opportunity.is_demo.is_(True), Opportunity.title == data["title"])
+            .order_by(Opportunity.id.asc())
+            .first()
+        )
+        if existing_demo is None:
             db.add(Opportunity(
                 **data,
                 source_label="Fictional demo data",
                 status="open",
                 is_demo=True,
             ))
-    db.commit()

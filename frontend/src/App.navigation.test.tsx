@@ -171,9 +171,11 @@ describe('application navigation', () => {
 
     fireEvent.click(within(navigation).getByRole('button', { name: 'Team DNA' }))
     expect(await screen.findByRole('heading', { name: 'Team DNA' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Choose team members/ }, { timeout: 5000 })).toBeInTheDocument()
 
     fireEvent.click(within(navigation).getByRole('button', { name: 'Project Matcher' }))
     expect(await screen.findByRole('heading', { name: 'Project Matcher' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Project brief' }, { timeout: 5000 })).toBeInTheDocument()
   })
 
   it('opens the collaboration workspace and meeting scheduler', async () => {
